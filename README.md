@@ -2,10 +2,11 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat&logo=pandas&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557c?style=flat&logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Active-2E7D32?style=flat)
 ![License](https://img.shields.io/badge/License-MIT-gray?style=flat)
 
-End-to-end data pipeline built during my internship at **EcoServants** (Nairobi, Kenya). The pipeline collects publicly available environmental and climate indicators for Kenya, cleans and validates the data, and produces analysis-ready reports and visualisations.
+End-to-end data pipeline built during my internship at **EcoServants** (Nairobi, Kenya). The pipeline collects publicly available environmental and climate indicators for Kenya from the World Bank Open Data API, cleans and validates the data, and produces analysis-ready reports and visualisations.
 
 ---
 
@@ -13,17 +14,17 @@ End-to-end data pipeline built during my internship at **EcoServants** (Nairobi,
 
 ```
 World Bank Open Data API
-         │
-         ▼
-   [1] scraper.py        ← Collects 7 environmental indicators for Kenya
-         │
-         ▼
-   [2] analysis.py       ← Cleans, validates, and computes summary stats
-         │
-         ▼
+         |
+         v
+   [1] scraper.py        <- Collects 7 environmental indicators for Kenya
+         |
+         v
+   [2] analysis.py       <- Cleans, validates, and computes summary stats
+         |
+         v
    [3] /outputs/
-       ├── reports/      ← kenya_env_clean.csv, indicator_summary.csv
-       └── charts/       ← Trend plots per indicator + correlation heatmap
+       |-- reports/      <- kenya_env_clean.csv, indicator_summary.csv
+       └-- charts/       <- Trend plots per indicator + correlation heatmap
 ```
 
 ---
@@ -32,13 +33,24 @@ World Bank Open Data API
 
 | Code | Description |
 |---|---|
-| `EN.ATM.CO2E.PC` | CO₂ emissions per capita (metric tons) |
-| `EN.ATM.METH.KT.CE` | Methane emissions (kt of CO₂ equivalent) |
-| `AG.LND.FRST.ZS` | Forest area as % of land area |
-| `ER.H2O.FWTL.ZS` | Annual freshwater withdrawals |
-| `SP.URB.TOTL.IN.ZS` | Urban population as % of total |
-| `EN.CLC.MDAT.ZS` | Dryland ecosystem area |
+| `AG.LND.FRST.ZS` | Forest area (% of land area) |
+| `EG.ELC.ACCS.ZS` | Access to electricity (% of population) |
+| `EN.ATM.CO2E.PC` | CO2 emissions (metric tons per capita) |
+| `EG.FEC.RNEW.ZS` | Renewable energy consumption (% of total final energy) |
+| `AG.LND.AGRI.ZS` | Agricultural land (% of land area) |
+| `SP.URB.TOTL.IN.ZS` | Urban population (% of total population) |
 | `SH.H2O.BASW.ZS` | Access to basic drinking water (% of population) |
+
+> **Note:** `EN.ATM.CO2E.PC` (CO2 emissions) may return no data for recent years due to World Bank reporting gaps for Kenya. All other indicators collect 20+ years of data (2000–2024).
+
+---
+
+## Sample Outputs
+
+The pipeline generates:
+- **6 trend charts** — one per indicator with time-series plot and shaded fill
+- **1 correlation heatmap** — showing relationships across all indicators
+- **2 CSV reports** — cleaned dataset and per-indicator summary statistics
 
 ---
 
@@ -62,42 +74,86 @@ python main.py
 
 Outputs are saved to `outputs/reports/` and `outputs/charts/`.
 
+> **Windows users:** If you see Unicode errors in the console, run:
+> ```powershell
+> $env:PYTHONIOENCODING = "utf-8"
+> python main.py
+> ```
+
 ---
 
 ## Project Structure
 
 ```
 kenya-environmental-pipeline/
-├── src/
-│   ├── scraper.py       # Data collection (World Bank API + HTML scraping)
-│   └── analysis.py      # Cleaning, summary stats, visualisation
-├── data/
-│   └── raw/             # Raw CSVs (auto-generated, gitignored)
-├── outputs/
-│   ├── reports/         # Cleaned CSV + summary stats
-│   └── charts/          # PNG trend plots + heatmap
-├── notebooks/           # EDA notebooks
-├── main.py              # Entry point
-├── requirements.txt
-└── README.md
+|-- src/
+|   |-- __init__.py
+|   |-- scraper.py       # Data collection (World Bank REST API)
+|   └-- analysis.py      # Cleaning, summary stats, visualisation
+|-- data/
+|   └-- raw/             # Raw CSVs (auto-generated on first run)
+|-- outputs/
+|   |-- reports/         # Cleaned CSV + indicator summary stats
+|   └-- charts/          # PNG trend plots + correlation heatmap
+|-- logs/                # Scraper logs (auto-generated on first run)
+|-- main.py              # Pipeline entry point
+|-- requirements.txt
+└-- README.md
 ```
+
+---
+
+## Data Pipeline Details
+
+### Step 1 — Collection (`scraper.py`)
+- Calls the World Bank REST API for 7 Kenya environmental indicators
+- Handles timeouts and missing data gracefully with error logging
+- Saves raw data to `data/raw/worldbank_kenya_env.csv`
+- Respects rate limits with a 1.5s delay between requests
+
+### Step 2 — Cleaning (`analysis.py`)
+- Drops nulls in critical columns (`value`, `year`, `indicator_code`)
+- Clips extreme outliers using the IQR method (3x IQR bounds) per indicator
+- Sorts by indicator and year; rounds values to 4 decimal places
+- Produces a 118–142 row clean dataset across 6–7 active indicators
+
+### Step 3 — Visualisation (`analysis.py`)
+- **Trend plots** — line chart with fill for each indicator over time
+- **Correlation heatmap** — RdYlGn diverging colourmap across all indicators
+- All charts saved as 150 DPI PNGs
 
 ---
 
 ## Skills Demonstrated
 
-- **Web scraping** with `requests` and `BeautifulSoup4`
-- **REST API integration** (World Bank Open Data API)
-- **Data cleaning** with Pandas (null handling, outlier clipping, type casting)
-- **Exploratory analysis** (summary stats, correlation)
-- **Data visualisation** with Matplotlib (time-series trends, correlation heatmaps)
-- **Pipeline architecture** (modular, logged, reproducible)
+- **REST API integration** — World Bank Open Data API with pagination and error handling
+- **Web scraping** — `requests` and `BeautifulSoup4` for HTML table extraction
+- **Data cleaning** — Pandas (null handling, IQR outlier clipping, type casting)
+- **Statistical analysis** — summary statistics and indicator correlation
+- **Data visualisation** — Matplotlib (time-series trends, heatmaps)
+- **Pipeline architecture** — modular, logged, reproducible design
+- **Version control** — Git with conventional commit messages
+
+---
+
+## Requirements
+
+```
+requests
+beautifulsoup4
+pandas
+numpy
+matplotlib
+lxml
+```
+
+Install all with: `pip install -r requirements.txt`
 
 ---
 
 ## Context
 
-Built as part of my Data Analysis and Research Internship at **EcoServants**, an environmental nonprofit operating across Kenya. The pipeline is designed to support the organisation's research into Kenya's environmental health and sustainability targets.
+Built as part of my Data Analysis and Research Internship at **EcoServants**, an environmental nonprofit operating across Kenya. The pipeline supports the organisation's research into Kenya's environmental health trends and progress toward sustainability targets.
 
 ---
 
