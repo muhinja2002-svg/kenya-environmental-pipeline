@@ -24,7 +24,7 @@ PALETTE = {
 }
 
 
-def load_latest_raw(pattern: str = "data/raw/worldbank_kenya_env_*.csv") -> pd.DataFrame:
+def load_latest_raw(pattern: str = "data/raw/worldbank_kenya_env.csv") -> pd.DataFrame:
     """Load the most recent raw CSV file matching the pattern."""
     files = sorted(glob.glob(pattern))
     if not files:
@@ -129,7 +129,8 @@ def plot_multi_indicator_heatmap(df: pd.DataFrame, save: bool = True) -> None:
     plt.tight_layout()
 
     if save:
-        fname = "outputs/charts/indicator_correlation_heatmap.png"
+        # Use a specific name for the heatmap file
+        fname = os.path.join("outputs", "charts", "indicator_correlation_heatmap.png")
         plt.savefig(fname, dpi=150, bbox_inches="tight")
         logger.info(f"Heatmap saved → {fname}")
     plt.close()

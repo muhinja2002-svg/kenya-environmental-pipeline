@@ -17,13 +17,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 KENYA_ENV_INDICATORS = [
-    "EN.ATM.CO2E.PC",
-    "EN.ATM.METH.KT.CE",
-    "AG.LND.FRST.ZS",
-    "ER.H2O.FWTL.ZS",
-    "SP.URB.TOTL.IN.ZS",
-    "EN.CLC.MDAT.ZS",
-    "SH.H2O.BASW.ZS",
+    "AG.LND.FRST.ZS",    # Forest area (% of land area)
+    "EG.ELC.ACCS.ZS",    # Access to electricity (% of population)
+    "EN.ATM.CO2E.PC",    # CO2 emissions (metric tons per capita)
+    "EG.FEC.RNEW.ZS",    # Renewable energy consumption (%)
+    "AG.LND.AGRI.ZS",    # Agricultural land (% of land area)
+    "SP.URB.TOTL.IN.ZS", # Urban population (% of total population)
+    "SH.H2O.BASW.ZS"     # Access to basic drinking water (%)
 ]
 
 

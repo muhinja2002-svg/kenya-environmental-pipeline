@@ -13,6 +13,11 @@ import logging
 import os
 from datetime import datetime
 
+# ✅ Create directories FIRST, before logging tries to open the file
+os.makedirs("logs", exist_ok=True)
+os.makedirs("data/raw", exist_ok=True)
+
+# NOW it's safe to configure the FileHandler
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -51,7 +56,11 @@ def scrape_world_bank_indicators(indicator_codes: list, country: str = "KE") -> 
     """
     records = []
     base_url = "https://api.worldbank.org/v2/country/{country}/indicator/{indicator}"
-    params = {"format": "json", "per_page": 100, "mrv": 20}
+    params = {
+        "format": "json", 
+        "per_page": 100, 
+        "date": "2000:2024"  # Explicitly request historical data
+    }
 
     for code in indicator_codes:
         url = base_url.format(country=country, indicator=code)
@@ -118,9 +127,12 @@ def scrape_static_page(url: str, table_index: int = 0) -> pd.DataFrame:
 
 
 def save_raw(df: pd.DataFrame, name: str) -> str:
-    """Save a raw DataFrame to CSV with timestamp."""
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"data/raw/{name}_{timestamp}.csv"
+    """Save a raw DataFrame to CSV without a timestamp for pipeline consistency."""
+    # Remove or comment out the timestamp line
+    # timestamp = datetime.now().strftime("%Y%m%d_%H%M%S") 
+    
+    # Use a fixed filename
+    filename = f"data/raw/{name}.csv" 
     df.to_csv(filename, index=False)
     logger.info(f"Saved raw data → {filename}")
     return filename
@@ -128,13 +140,13 @@ def save_raw(df: pd.DataFrame, name: str) -> str:
 
 if __name__ == "__main__":
     KENYA_ENV_INDICATORS = [
-        "EN.ATM.CO2E.PC",       # CO2 emissions per capita
-        "EN.ATM.METH.KT.CE",    # Methane emissions
-        "AG.LND.FRST.ZS",       # Forest area (% of land)
-        "ER.H2O.FWTL.ZS",       # Annual freshwater withdrawals
-        "SP.URB.TOTL.IN.ZS",    # Urban population (%)
-        "EN.CLC.MDAT.ZS",       # Dryland ecosystem area
-        "SH.H2O.BASW.ZS",       # Access to basic drinking water
+        "AG.LND.FRST.ZS",    # Forest area (% of land area)
+        "EG.ELC.ACCS.ZS",    # Access to electricity (% of population)
+        "EN.ATM.CO2E.PC",    # CO2 emissions (metric tons per capita)
+        "EG.FEC.RNEW.ZS",    # Renewable energy consumption (%)
+        "AG.LND.AGRI.ZS",    # Agricultural land (% of land area)
+        "SP.URB.TOTL.IN.ZS", # Urban population (% of total population)
+        "SH.H2O.BASW.ZS"     # Access to basic drinking water (%)
     ]
 
     logger.info("=== EcoServants Kenya Environmental Data Collection ===")
